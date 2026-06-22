@@ -12,22 +12,18 @@ public class BookRepository {
     EntityManager em = JpaUtil.getEntityManager();
 
     private String generateIsbn() {
-        // Préfixe ISBN-13 : 978 ou 979
         String[] prefixes = {"978", "979"};
         Random random = new Random();
 
-        String prefix = prefixes[random.nextInt(2)];        // 978 ou 979
-        String group = String.valueOf(random.nextInt(2));    // 0 ou 1 (groupe langue)
-        String publisher = String.format("%04d", random.nextInt(10000));   // éditeur 4 chiffres
-        String title    = String.format("%04d", random.nextInt(10000));    // titre   4 chiffres
-
-        // Calcul du chiffre de contrôle (checksum ISBN-13)
-        String base = prefix + group + publisher + title;   // 12 chiffres
+        String prefix = prefixes[random.nextInt(2)];        
+        String group = String.valueOf(random.nextInt(2));    
+        String publisher = String.format("%04d", random.nextInt(10000));   
+        String title    = String.format("%04d", random.nextInt(10000));   
+        String base = prefix + group + publisher + title;  
         int checkDigit = computeIsbn13CheckDigit(base);
 
         String isbn = base + checkDigit;
 
-        // Format lisible : 978-X-XXXX-XXXX-X
         return String.format("%s-%s-%s-%s-%d",
                 prefix, group, publisher, title, checkDigit);
     }
@@ -36,7 +32,7 @@ public class BookRepository {
         int sum = 0;
         for (int i = 0; i < 12; i++) {
             int digit = Character.getNumericValue(base12.charAt(i));
-            sum += (i % 2 == 0) ? digit : digit * 3;   // alternance poids 1 et 3
+            sum += (i % 2 == 0) ? digit : digit * 3;   
         }
         int remainder = sum % 10;
         return remainder == 0 ? 0 : 10 - remainder;
